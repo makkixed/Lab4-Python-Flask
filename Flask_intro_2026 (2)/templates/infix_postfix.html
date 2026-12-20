@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Infix to Postfix Converter</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/profile">Profile</a></li>
+            <li><a href="/works" class="active">Works</a></li>
+            <li><a href="/contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <div class="container" style="position: relative;">
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 10px;">
+            <a href="/works" class="back-btn">&larr; Back to Works</a>
+        </div>
+        <span class="hero-tag">Stack Application - RPN</span>
+        <h1>Infix to Postfix Converter</h1>
+        <p>Convert standard infix mathematical expressions into parenthesis-free postfix (Reverse Polish Notation) using stack operator precedence.</p>
+
+        {% if error %}
+            <div class="alert alert-danger" style="margin-top: 15px;">{{ error }}</div>
+        {% endif %}
+
+        <form action="/works/infix-to-postfix" method="post">
+            <div style="margin-bottom: 15px;">
+                <label for="expression">Infix Expression:</label>
+                <input type="text" id="expression" name="expression" value="{{ expression }}" placeholder="e.g., A*(B+C)/D" style="width: 100%; box-sizing: border-box; margin-top: 5px;" required>
+            </div>
+            <button type="submit" class="btn-green">Convert to Postfix</button>
+        </form>
+
+        {% if result %}
+            <div style="margin-top: 25px; padding: 15px; background: rgba(241, 196, 15, 0.1); border: 1px solid var(--gold); border-radius: 10px;">
+                <strong>Result Postfix Expression:</strong> <span style="font-size: 1.2rem; color: var(--gold);">{{ result }}</span>
+            </div>
+
+            <h3 style="margin-top: 25px;">Step-by-Step Execution:</h3>
+            <div style="margin-top: 10px; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--card-border); border-radius: 10px; padding: 15px; max-height: 300px; overflow-y: auto;">
+                <ul style="margin: 0; padding-left: 20px; line-height: 1.6;">
+                    {% for step in steps %}
+                        <li>{{ step }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

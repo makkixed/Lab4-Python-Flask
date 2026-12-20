@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Graph Visualizer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/profile">Profile</a></li>
+            <li><a href="/works" class="active">Works</a></li>
+            <li><a href="/contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 10px;">
+            <a href="/works" class="back-btn">&larr; Back to Works</a>
+        </div>
+        <span class="hero-tag">Data Structures - Graphs</span>
+        <h1>Graph Visualizer (Vertex/Edge &amp; Dict)</h1>
+        <p>Mode: <strong>{{ 'Directed' if directed else 'Undirected' }}</strong></p>
+
+        {% if message %}
+            <div class="alert alert-{{ message_type }}">{{ message }}</div>
+        {% endif %}
+
+        <form action="/works/graph" method="post" style="margin-bottom: 18px;">
+            <label for="vertex">Add Vertex:</label>
+            <input type="text" id="vertex" name="vertex" placeholder="e.g. A or 0">
+            <button type="submit" name="action" value="add_vertex" class="btn-green">Add Vertex</button>
+            <button type="submit" name="action" value="reset" class="btn-red">Clear Graph</button>
+        </form>
+
+        <form action="/works/graph" method="post" style="margin-bottom: 18px;">
+            <input type="text" name="src" placeholder="From (e.g. A)">
+            <input type="text" name="dst" placeholder="To (e.g. B)">
+            <input type="number" name="weight" value="1" placeholder="Weight" style="width: 90px;">
+            <button type="submit" name="action" value="add_edge" class="btn-green">Add Edge</button>
+        </form>
+
+        <form action="/works/graph" method="post">
+            <input type="text" name="start" placeholder="Start vertex for BFS/DFS">
+            <button type="submit" name="action" value="bfs" class="btn-yellow">Run BFS</button>
+            <button type="submit" name="action" value="dfs" class="btn-yellow">Run DFS</button>
+            <label style="margin-left: 10px;">
+                <input type="checkbox" name="directed" {% if directed %}checked{% endif %}> Directed
+            </label>
+            <button type="submit" name="action" value="toggle_directed">Apply Mode &amp; Reset</button>
+        </form>
+
+        <hr style="margin: 24px 0; border: none; border-top: 1px solid var(--card-border);">
+
+        <h3>Vertices ({{ vertices|length }})</h3>
+        <p>{{ vertices|join(', ') if vertices else 'None' }}</p>
+
+        <h3>Edges</h3>
+        <ul>
+            {% for u, v, w in edges %}
+                <li>{{ u }} &rarr; {{ v }} (weight: {{ w }})</li>
+            {% else %}
+                <li>No edges yet.</li>
+            {% endfor %}
+        </ul>
+
+        <h3>Adjacency Dictionary</h3>
+        <pre>{{ adj_dict }}</pre>
+
+        {% if traversal_order %}
+            <h3>Traversal Result</h3>
+            <p>{{ traversal_order|join(' -> ') }}</p>
+        {% endif %}
+    </div>
+</body>
+</html>

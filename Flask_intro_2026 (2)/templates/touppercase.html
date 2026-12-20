@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Convert String</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/profile">Profile</a></li>
+            <li><a href="/works" class="active">Works</a></li>
+            <li><a href="/contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 10px;">
+            <a href="/works" class="back-btn">&larr; Back to Works</a>
+        </div>
+        <span class="hero-tag">String Utility</span>
+        <h1>Uppercase Converter</h1>
+        <form action="/works/uppercase" method="post">
+            <label for="inputString">Enter a string to convert:</label>
+            <input type="text" id="inputString" name="inputString" placeholder="e.g. gomu gomu no..." required>
+            <input type="submit" value="Convert String">
+        </form>
+
+        {% if result %}
+            <div style="margin-top: 20px; padding: 15px; background: rgba(241, 196, 15, 0.1); border: 1px solid var(--gold); border-radius: 10px;">
+                <strong>Converted String:</strong> {{ result }}
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

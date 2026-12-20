@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Linked List Operations</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/profile">Profile</a></li>
+            <li><a href="/works" class="active">Works</a></li>
+            <li><a href="/contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 10px;">
+            <a href="/works" class="back-btn">&larr; Back to Works</a>
+        </div>
+        <span class="hero-tag">Data Structures</span>
+        <h1>Linked List Visualizer</h1>
+
+        {% if message %}
+            <div class="alert alert-{{ message_type }}">
+                {{ message }}
+            </div>
+        {% endif %}
+
+        <form action="/works/linkedlist" method="post">
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; align-items: center; margin-bottom: 10px;">                
+                    <div style="flex: 1;">
+                    <label for="item">Node Value:</label>
+                    <input type="text" id="item" name="item" placeholder="Enter value (e.g. Luffy)">
+                </div>
+                <div style="width: 150px;">
+                    <label for="index">Index (Insert):</label>
+                    <input type="number" id="index" name="index" placeholder="e.g. 0" min="0">
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button type="submit" name="action" value="append" class="btn-green">Append (End)</button>
+                <button type="submit" name="action" value="prepend" class="btn-green">Prepend (Start)</button>
+                <button type="submit" name="action" value="insert">Insert at Index</button>
+                <button type="submit" name="action" value="search" class="btn-yellow">Search Value</button>
+                <button type="submit" name="action" value="delete" class="btn-red">Delete Value</button>
+                <button type="submit" name="action" value="pop_head" class="btn-red">Pop Head</button>
+                <button type="submit" name="action" value="pop_tail" class="btn-red">Pop Tail</button>
+                <button type="submit" name="action" value="clear" class="btn-red" onclick="return confirm('Clear the entire linked list?')">Clear List</button>
+            </div>
+        </form>
+
+        <hr style="margin: 25px 0; border: none; border-top: 1px solid var(--card-border);">
+
+        <h3>Log Pose Node Chain (Total: {{ size }})</h3>
+        {% if items %}
+            <div style="margin-top: 15px; overflow-x: auto; padding-bottom: 10px;">
+                <strong>Head &rarr;</strong>
+                {% for node in items %}
+                    <span class="ll-node">{{ node }}</span>
+                    {% if not loop.last %}
+                        <span class="ll-arrow">&rarr;</span>
+                    {% endif %}
+                {% endfor %}
+                <span class="ll-arrow">&rarr;</span> <strong>None (Tail)</strong>
+            </div>
+        {% else %}
+            <p><em>The Linked List is currently empty. Add some nodes above!</em></p>
+        {% endif %}
+    </div>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Search Algorithms Visualizer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/profile">Profile</a></li>
+            <li><a href="/works" class="active">Works</a></li>
+            <li><a href="/contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 10px;">
+            <a href="/works" class="back-btn">&larr; Back to Works</a>
+        </div>
+        <span class="hero-tag">Algorithms - Search</span>
+        <h1>Search Algorithms Visualizer</h1>
+        <p>Linear, Binary, Ternary, Exponential, Interpolation, and Jump Search with step traces.</p>
+
+        {% if error %}
+            <div class="alert alert-danger">{{ error }}</div>
+        {% endif %}
+
+        <form action="/works/search" method="post">
+            <label for="algorithm">Algorithm:</label>
+            <select id="algorithm" name="algorithm" style="width: 100%; margin: 6px 0 14px; padding: 10px;">
+                <option value="linear" {% if algo == 'linear' %}selected{% endif %}>Linear Search</option>
+                <option value="binary" {% if algo == 'binary' %}selected{% endif %}>Binary Search</option>
+                <option value="ternary" {% if algo == 'ternary' %}selected{% endif %}>Ternary Search</option>
+                <option value="exponential" {% if algo == 'exponential' %}selected{% endif %}>Exponential Search</option>
+                <option value="interpolation" {% if algo == 'interpolation' %}selected{% endif %}>Interpolation Search</option>
+                <option value="jump" {% if algo == 'jump' %}selected{% endif %}>Jump Search</option>
+            </select>
+
+            <label for="elements">Array Elements (comma/space separated):</label>
+            <input type="text" id="elements" name="elements" value="{{ raw_array }}" required style="width: 100%; margin: 6px 0 14px;">
+
+            <label for="target">Target Value:</label>
+            <input type="number" id="target" name="target" value="{{ raw_target }}" required style="width: 100%; margin: 6px 0 14px;">
+
+            <button type="submit" class="btn-green">Run Search</button>
+        </form>
+
+        <hr style="margin: 24px 0; border: none; border-top: 1px solid var(--card-border);">
+
+        <p><strong>Complexity:</strong> Best {{ meta.best }} | Avg {{ meta.avg }} | Worst {{ meta.worst }} | Space {{ meta.space }}</p>
+
+        {% if index is not none %}
+            <div class="alert alert-info" style="margin-top: 12px;">
+                {% if index >= 0 %}
+                    Target <strong>{{ raw_target }}</strong> found at index <strong>{{ index }}</strong>.
+                {% else %}
+                    Target <strong>{{ raw_target }}</strong> was not found (-1).
+                {% endif %}
+            </div>
+        {% endif %}
+
+        {% if steps %}
+            <h3>Execution Steps</h3>
+            <ul>
+                {% for s in steps %}
+                    <li>{{ s }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+</body>
+</html>

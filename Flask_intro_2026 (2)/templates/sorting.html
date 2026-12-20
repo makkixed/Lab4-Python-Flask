@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorting Algorithms Visualizer | VisuAlgo Style</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        darkBg: '#0b0c10',
+                        cardBg: '#12141c',
+                        cardBorder: '#232736',
+                        gold: '#f1c40f',
+                        goldGlow: 'rgba(241, 196, 15, 0.25)',
+                        luffyRed: '#e74c3c',
+                        accentBlue: '#3498db',
+                        accentGreen: '#2ecc71',
+                        accentOrange: '#e67e22'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0b0c10;
+            color: #ecf0f1;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Glassmorphism & Custom Borders */
+        .framer-card {
+            background: #12141c;
+            border: 1px solid #232736;
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Pill Navigation */
+        .pill-nav {
+            background: rgba(18, 20, 28, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid #232736;
+        }
+
+        /* Bar Animation Transitions */
+        .array-bar {
+            transition: height 0.15s ease, background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0c10;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #232736;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f1c40f;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between pb-10">
+
+    <!-- Floating Pill Header Navigation -->
+    <nav>
+        <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/profile">Profile</a></li>
+            <li><a href="/works" class="active">Works</a></li>
+            <li><a href="/contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="max-w-6xl mx-auto px-4 w-full flex-grow">
+        
+        <div class="framer-card rounded-2xl p-6 sm:p-8 relative">
+            
+            <!-- Hero Badge & Title -->
+            <div class="mb-6">
+                <div class="flex justify-end mb-4">
+                    <a href="/works" class="inline-flex items-center gap-2 text-gold text-xs sm:text-sm font-semibold px-4 py-2 bg-white/[0.03] border border-cardBorder rounded-lg hover:border-gold hover:bg-gold/10 transition-all duration-200"> &larr; Back to Works</a>
+                </div>
+                <span class="inline-block text-xs font-bold uppercase tracking-wider text-gold bg-gold/10 px-3 py-1 rounded-full border border-gold/30 mb-2">
+                    Data Structures • Sorting Algorithms
+                </span>
+                <h1 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+                    Interactive Sorting Visualizer
+                </h1>
+                <p class="text-gray-400 text-sm sm:text-base mt-1">
+                    VisuAlgo-inspired real-time animation for standard comparison and divide-and-conquer sorting algorithms.
+                </p>
+            </div>
+
+            <!-- Algorithm Selector Tabs -->
+            <div class="flex flex-wrap gap-2 mb-6 border-b border-cardBorder pb-4" id="algoTabs">
+                <button onclick="selectAlgorithm('bubble')" id="tab-bubble" class="algo-tab px-4 py-2 rounded-xl text-sm font-semibold border transition-all duration-200 bg-gold/10 text-gold border-gold shadow-md">
+                    Bubble Sort
+                </button>
+                <button onclick="selectAlgorithm('selection')" id="tab-selection" class="algo-tab px-4 py-2 rounded-xl text-sm font-semibold border transition-all duration-200 bg-cardBg text-gray-400 border-cardBorder hover:text-white hover:border-gray-600">
+                    Selection Sort
+                </button>
+                <button onclick="selectAlgorithm('insertion')" id="tab-insertion" class="algo-tab px-4 py-2 rounded-xl text-sm font-semibold border transition-all duration-200 bg-cardBg text-gray-400 border-cardBorder hover:text-white hover:border-gray-600">
+                    Insertion Sort
+                </button>
+                <button onclick="selectAlgorithm('merge')" id="tab-merge" class="algo-tab px-4 py-2 rounded-xl text-sm font-semibold border transition-all duration-200 bg-cardBg text-gray-400 border-cardBorder hover:text-white hover:border-gray-600">
+                    Merge Sort
+                </button>
+                <button onclick="selectAlgorithm('quick')" id="tab-quick" class="algo-tab px-4 py-2 rounded-xl text-sm font-semibold border transition-all duration-200 bg-cardBg text-gray-400 border-cardBorder hover:text-white hover:border-gray-600">
+                    Quick Sort
+                </button>
+            </div>
+
+            <!-- Control Bar (Buttons, Sliders, Input) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-6 bg-darkBg/60 p-4 rounded-xl border border-cardBorder">
+                
+                <!-- Action Controls -->
+                <div class="lg:col-span-5 flex flex-wrap items-center gap-2">
+                    <button id="btnPlay" onclick="togglePlay()" class="px-5 py-2.5 rounded-lg bg-gold text-darkBg font-bold text-sm hover:bg-yellow-400 transition-colors flex items-center gap-2 shadow-lg">
+                        <svg id="playIcon" class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        <span id="playBtnText">Play</span>
+                    </button>
+                    <button id="btnStep" onclick="stepForward()" class="px-4 py-2.5 rounded-lg bg-cardBorder text-gray-200 font-semibold text-sm hover:bg-gray-700 transition-colors">
+                        Step ➔
+                    </button>
+                    <button onclick="resetArray()" class="px-4 py-2.5 rounded-lg bg-cardBorder text-gray-200 font-semibold text-sm hover:bg-gray-700 transition-colors">
+                        Randomize
+                    </button>
+                </div>
+
+                <!-- Custom Array Input -->
+                <div class="lg:col-span-4 flex items-center gap-2">
+                    <input type="text" id="customInput" placeholder="e.g. 4, 3, 7, 1, 5, 9" class="w-full px-3 py-2 text-sm bg-darkBg text-white rounded-lg border border-cardBorder focus:border-gold focus:outline-none font-mono">
+                    <button onclick="applyCustomArray()" class="px-3 py-2 rounded-lg bg-gold/20 text-gold border border-gold/40 text-xs font-semibold hover:bg-gold/30">
+                        Set
+                    </button>
+                </div>
+
+                <!-- Speed Control Slider -->
+                <div class="lg:col-span-3 flex flex-col justify-center">
+                    <div class="flex justify-between text-xs text-gray-400 mb-1">
+                        <span>Speed</span>
+                        <span id="speedVal" class="text-gold font-mono">1.0x</span>
+                    </div>
+                    <input type="range" id="speedSlider" min="1" max="100" value="50" oninput="updateSpeed()" class="w-full accent-gold bg-cardBorder rounded-lg cursor-pointer">
+                </div>
+            </div>
+
+            <!-- Visualizer Canvas Container -->
+            <div class="bg-darkBg/90 border border-cardBorder rounded-xl p-4 sm:p-6 mb-6">
+                
+                <!-- Color Legend -->
+                <div class="flex flex-wrap gap-4 text-xs mb-4 pb-3 border-b border-cardBorder/60 justify-center sm:justify-start">
+                    <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-slate-600 inline-block"></span> Unsorted</div>
+                    <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-gold inline-block"></span> Comparing / Target</div>
+                    <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-luffyRed inline-block"></span> Swapping / Write</div>
+                    <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-accentOrange inline-block"></span> Pivot (Quick Sort)</div>
+                    <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-accentGreen inline-block"></span> Sorted</div>
+                </div>
+
+                <!-- Bars Display Area -->
+                <div id="visualizerBars" class="h-64 sm:h-72 w-full flex items-end justify-center gap-1.5 sm:gap-2 pt-8 pb-2 px-2 overflow-x-auto">
+                    <!-- Dynamic Bars Generated Here -->
+                </div>
+            </div>
+
+            <!-- Grid Layout for Execution Log & Complexity -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 mb-8">
+                
+                <!-- Real-time Step Log -->
+                <div class="md:col-span-7 bg-darkBg/60 border border-cardBorder rounded-xl p-4">
+                    <h3 class="text-sm font-bold text-gray-300 uppercase tracking-wider mb-2 flex items-center justify-between">
+                        <span>Execution Step Log</span>
+                        <span id="stepCounter" class="text-xs font-mono text-gold">Step 0 / 0</span>
+                    </h3>
+                    <div id="stepLogger" class="h-36 overflow-y-auto font-mono text-xs text-gray-300 space-y-1 pr-2">
+                        <div class="text-gray-500 italic">Select an algorithm and click Play or Step to begin visualization.</div>
+                    </div>
+                </div>
+
+                <!-- Time & Space Complexity Display -->
+                <div class="md:col-span-5 bg-darkBg/60 border border-cardBorder rounded-xl p-4 flex flex-col justify-between">
+                    <div>
+                        
+                        <h3 class="text-sm font-bold text-gold uppercase tracking-wider mb-3">
+                            Algorithm Metrics
+                        </h3>
+                        <div class="space-y-2 text-xs">
+                            <div class="flex justify-between border-b border-cardBorder/40 pb-1">
+                                <span class="text-gray-400">Best-Case Time:</span>
+                                <span id="compBest" class="font-mono text-gold font-bold">O(n)</span>
+                            </div>
+                            <div class="flex justify-between border-b border-cardBorder/40 pb-1">
+                                <span class="text-gray-400">Average Time:</span>
+                                <span id="compAvg" class="font-mono text-gold font-bold">O(n²)</span>
+                            </div>
+                            <div class="flex justify-between border-b border-cardBorder/40 pb-1">
+                                <span class="text-gray-400">Worst-Case Time:</span>
+                                <span id="compWorst" class="font-mono text-gold font-bold">O(n²)</span>
+                            </div>
+                            <div class="flex justify-between pb-1">
+                                <span class="text-gray-400">Space Complexity:</span>
+                                <span id="compSpace" class="font-mono text-gold font-bold">O(1)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="algoDescription" class="text-xs text-gray-400 mt-3 pt-2 border-t border-cardBorder/60 italic">
+                        Bubble Sort repeatedly steps through the list, compares adjacent elements, and swaps them if they are out of order.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center text-xs text-gray-600 mt-10">
+        Grand Line Portfolio • Macky Xhed E. Acierto • BSCPE 2-1
+    </footer>
+
+    <!-- JavaScript Visualizer Engine -->
+    <script>
+        // State Variables
+        let currentArray = [24, 12, 35, 7, 42, 18, 5, 30, 15];
+        let animationSteps = [];
+        let currentStepIndex = 0;
+        let isPlaying = false;
+        let timer = null;
+        let currentAlgorithm = 'bubble';
+        let speedMs = 300;
+
+        // Complexity Data
+        const algoDetails = {
+            bubble: {
+                name: 'Bubble Sort',
+                best: 'O(n)',
+                avg: 'O(n²)',
+                worst: 'O(n²)',
+                space: 'O(1)',
+                desc: 'Bubble Sort repeatedly steps through the array, compares adjacent elements, and swaps them if they are in the wrong order.'
+            },
+            selection: {
+                name: 'Selection Sort',
+                best: 'O(n²)',
+                avg: 'O(n²)',
+                worst: 'O(n²)',
+                space: 'O(1)',
+                desc: 'Selection Sort divides the array into a sorted and unsorted section, finding the minimum element from the unsorted region and moving it to the front.'
+            },
+            insertion: {
+                name: 'Insertion Sort',
+                best: 'O(n)',
+                avg: 'O(n²)',
+                worst: 'O(n²)',
+                space: 'O(1)',
+                desc: 'Insertion Sort builds the sorted list one item at a time by repeatedly taking elements from the unsorted part and inserting them into their correct position.'
+            },
+            merge: {
+                name: 'Merge Sort',
+                best: 'O(n log n)',
+                avg: 'O(n log n)',
+                worst: 'O(n log n)',
+                space: 'O(n)',
+                desc: 'Merge Sort is a divide-and-conquer algorithm that splits the array into halves, recursively sorts them, and then merges the sorted halves together.'
+            },
+            quick: {
+                name: 'Quick Sort',
+                best: 'O(n log n)',
+                avg: 'O(n log n)',
+                worst: 'O(n²)',
+                space: 'O(log n)',
+                desc: 'Quick Sort selects a pivot element and partitions the array into sub-arrays of elements less than and greater than the pivot, sorting recursively.'
+            }
+        };
+
+        // Initialize on load
+        window.onload = function() {
+            renderBars(currentArray);
+            selectAlgorithm('bubble');
+        };
+
+        // Render Bars to Screen
+        function renderBars(arr, stateMap = {}) {
+            const container = document.getElementById('visualizerBars');
+            container.innerHTML = '';
+            
+            const maxVal = Math.max(...arr, 1);
+
+            arr.forEach((val, idx) => {
+                const barWrapper = document.createElement('div');
+                barWrapper.className = 'flex flex-col items-center flex-1 max-w-[48px] h-full justify-end';
+
+                const valueLabel = document.createElement('span');
+                valueLabel.className = 'text-[10px] sm:text-xs font-mono font-bold mb-1 text-gray-300';
+                valueLabel.innerText = val;
+
+                const bar = document.createElement('div');
+                bar.className = 'array-bar w-full rounded-t-md flex items-end justify-center shadow-lg';
+                
+                // Height calculation
+                const heightPercent = Math.max((val / maxVal) * 85, 10);
+                bar.style.height = `${heightPercent}%`;
+
+                // Color State assignment
+                const state = stateMap[idx] || 'default';
+                if (state === 'compare') {
+                    bar.style.backgroundColor = '#f1c40f'; // Gold
+                    bar.style.boxShadow = '0 0 12px rgba(241, 196, 15, 0.6)';
+                } else if (state === 'swap') {
+                    bar.style.backgroundColor = '#e74c3c'; // Luffy Red
+                    bar.style.boxShadow = '0 0 12px rgba(231, 76, 60, 0.6)';
+                } else if (state === 'pivot') {
+                    bar.style.backgroundColor = '#e67e22'; // Orange Pivot
+                    bar.style.boxShadow = '0 0 12px rgba(230, 126, 34, 0.6)';
+                } else if (state === 'sorted') {
+                    bar.style.backgroundColor = '#2ecc71'; // Green Sorted
+                    bar.style.boxShadow = '0 0 10px rgba(46, 204, 113, 0.4)';
+                } else {
+                    bar.style.backgroundColor = '#334155'; // Dark Slate
+                }
+
+                barWrapper.appendChild(valueLabel);
+                barWrapper.appendChild(bar);
+                container.appendChild(barWrapper);
+            });
+        }
+
+        // Change Algorithm Tab
+        function selectAlgorithm(algoKey) {
+            pauseAnimation();
+            currentAlgorithm = algoKey;
+
+            // Tab Styling
+            document.querySelectorAll('.algo-tab').forEach(tab => {
+                tab.className = 'algo-tab px-4 py-2 rounded-xl text-sm font-semibold border transition-all duration-200 bg-cardBg text-gray-400 border-cardBorder hover:text-white hover:border-gray-600';
+            });
+            const selectedTab = document.getElementById(`tab-${algoKey}`);
+            selectedTab.className = 'algo-tab px-4 py-2 rounded-xl text-sm font-semibold border transition-all duration-200 bg-gold/10 text-gold border-gold shadow-md';
+
+            // Metrics Update
+            const details = algoDetails[algoKey];
+            document.getElementById('compBest').innerText = details.best;
+            document.getElementById('compAvg').innerText = details.avg;
+            document.getElementById('compWorst').innerText = details.worst;
+            document.getElementById('compSpace').innerText = details.space;
+            document.getElementById('algoDescription').innerText = details.desc;
+
+            generateSteps();
+        }
+
+        // Generate Step-by-Step Animation Frames
+        function generateSteps() {
+            animationSteps = [];
+            const arr = [...currentArray];
+
+            if (currentAlgorithm === 'bubble') generateBubbleSort(arr);
+            else if (currentAlgorithm === 'selection') generateSelectionSort(arr);
+            else if (currentAlgorithm === 'insertion') generateInsertionSort(arr);
+            else if (currentAlgorithm === 'merge') generateMergeSort(arr);
+            else if (currentAlgorithm === 'quick') generateQuickSort(arr);
+
+            currentStepIndex = 0;
+            updateStepDisplay();
+        }
+
+        // --- BUBBLE SORT ALGORITHM ---
+        function generateBubbleSort(arr) {
+            let n = arr.length;
+            let sortedIndices = [];
+
+            for (let i = 0; i < n; i++) {
+                for (let j = 0; j < n - i - 1; j++) {
+                    // Compare
+                    let state = buildStateMap(arr.length, sortedIndices, { [j]: 'compare', [j + 1]: 'compare' });
+                    animationSteps.push({
+                        arr: [...arr],
+                        state: state,
+                        log: `Comparing index ${j} (${arr[j]}) and index ${j + 1} (${arr[j + 1]})`
+                    });
+
+                    if (arr[j] > arr[j + 1]) {
+                        // Swap
+                        [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+                        let swapState = buildStateMap(arr.length, sortedIndices, { [j]: 'swap', [j + 1]: 'swap' });
+                        animationSteps.push({
+                            arr: [...arr],
+                            state: swapState,
+                            log: `Swapped ${arr[j + 1]} and ${arr[j]}`
+                        });
+                    }
+                }
+                sortedIndices.push(n - i - 1);
+            }
+            // Final sorted state
+            animationSteps.push({
+                arr: [...arr],
+                state: buildStateMap(arr.length, Array.from({length: arr.length}, (_, i) => i)),
+                log: `Sorting complete! All elements placed.`
+            });
+        }
+
+        // --- SELECTION SORT ALGORITHM ---
+        function generateSelectionSort(arr) {
+            let n = arr.length;
+            let sortedIndices = [];
+
+            for (let i = 0; i < n; i++) {
+                let minIdx = i;
+                for (let j = i + 1; j < n; j++) {
+                    let state = buildStateMap(n, sortedIndices, { [minIdx]: 'pivot', [j]: 'compare' });
+                    animationSteps.push({
+                        arr: [...arr],
+                        state: state,
+                        log: `Comparing minimum (${arr[minIdx]}) with element at index ${j} (${arr[j]})`
+                    });
+
+                    if (arr[j] < arr[minIdx]) {
+                        minIdx = j;
+                    }
+                }
+                if (minIdx !== i) {
+                    [arr[i], arr[minIdx]] = [arr[minIdx], arr[i]];
+                    let swapState = buildStateMap(n, sortedIndices, { [i]: 'swap', [minIdx]: 'swap' });
+                    animationSteps.push({
+                        arr: [...arr],
+                        state: swapState,
+                        log: `Swapped smallest item (${arr[i]}) into position index ${i}`
+                    });
+                }
+                sortedIndices.push(i);
+            }
+            animationSteps.push({
+                arr: [...arr],
+                state: buildStateMap(n, Array.from({length: n}, (_, i) => i)),
+                log: `Selection Sort complete!`
+            });
+        }
+
+        // --- INSERTION SORT ALGORITHM ---
+        function generateInsertionSort(arr) {
+            let n = arr.length;
+            let sortedIndices = [0];
+
+            for (let i = 1; i < n; i++) {
+                let key = arr[i];
+                let j = i - 1;
+
+                animationSteps.push({
+                    arr: [...arr],
+                    state: buildStateMap(n, sortedIndices, { [i]: 'pivot' }),
+                    log: `Inserting element ${key} into sorted portion`
+                });
+
+                while (j >= 0 && arr[j] > key) {
+                    animationSteps.push({
+                        arr: [...arr],
+                        state: buildStateMap(n, sortedIndices, { [j]: 'compare', [j + 1]: 'swap' }),
+                        log: `Shifted ${arr[j]} right`
+                    });
+                    arr[j + 1] = arr[j];
+                    j--;
+                }
+                arr[j + 1] = key;
+                sortedIndices.push(i);
+
+                animationSteps.push({
+                    arr: [...arr],
+                    state: buildStateMap(n, sortedIndices, { [j + 1]: 'sorted' }),
+                    log: `Placed ${key} at index ${j + 1}`
+                });
+            }
+            animationSteps.push({
+                arr: [...arr],
+                state: buildStateMap(n, Array.from({length: n}, (_, i) => i)),
+                log: `Insertion Sort complete!`
+            });
+        }
+
+        // --- MERGE SORT ALGORITHM ---
+        function generateMergeSort(arr) {
+            let n = arr.length;
+
+            function mergeHelper(start, end) {
+                if (start >= end) return;
+                const mid = Math.floor((start + end) / 2);
+                mergeHelper(start, mid);
+                mergeHelper(mid + 1, end);
+                merge(start, mid, end);
+            }
+
+            function merge(start, mid, end) {
+                let left = arr.slice(start, mid + 1);
+                let right = arr.slice(mid + 1, end + 1);
+                let i = 0, j = 0, k = start;
+
+                while (i < left.length && j < right.length) {
+                    let state = {};
+                    state[start + i] = 'compare';
+                    state[mid + 1 + j] = 'compare';
+
+                    animationSteps.push({
+                        arr: [...arr],
+                        state: state,
+                        log: `Comparing left (${left[i]}) and right (${right[j]}) halves`
+                    });
+
+                    if (left[i] <= right[j]) {
+                        arr[k] = left[i];
+                        i++;
+                    } else {
+                        arr[k] = right[j];
+                        j++;
+                    }
+                    
+                    let writeState = {};
+                    writeState[k] = 'swap';
+                    animationSteps.push({
+                        arr: [...arr],
+                        state: writeState,
+                        log: `Placed smaller value into position ${k}`
+                    });
+                    k++;
+                }
+
+                while (i < left.length) {
+                    arr[k] = left[i];
+                    animationSteps.push({ arr: [...arr], state: { [k]: 'swap' }, log: `Copied ${left[i]} to index ${k}` });
+                    i++; k++;
+                }
+                while (j < right.length) {
+                    arr[k] = right[j];
+                    animationSteps.push({ arr: [...arr], state: { [k]: 'swap' }, log: `Copied ${right[j]} to index ${k}` });
+                    j++; k++;
+                }
+            }
+
+            mergeHelper(0, n - 1);
+            animationSteps.push({
+                arr: [...arr],
+                state: buildStateMap(n, Array.from({length: n}, (_, i) => i)),
+                log: `Merge Sort complete!`
+            });
+        }
+
+        // --- QUICK SORT ALGORITHM ---
+        function generateQuickSort(arr) {
+            let n = arr.length;
+
+            function quickSortHelper(low, high) {
+                if (low < high) {
+                    let pi = partition(low, high);
+                    quickSortHelper(low, pi - 1);
+                    quickSortHelper(pi + 1, high);
+                }
+            }
+
+            function partition(low, high) {
+                let pivot = arr[high];
+                let i = low - 1;
+
+                animationSteps.push({
+                    arr: [...arr],
+                    state: { [high]: 'pivot' },
+                    log: `Chosen pivot element: ${pivot} at index ${high}`
+                });
+
+                for (let j = low; j < high; j++) {
+                    animationSteps.push({
+                        arr: [...arr],
+                        state: { [high]: 'pivot', [j]: 'compare' },
+                        log: `Comparing ${arr[j]} with pivot (${pivot})`
+                    });
+
+                    if (arr[j] < pivot) {
+                        i++;
+                        [arr[i], arr[j]] = [arr[j], arr[i]];
+                        animationSteps.push({
+                            arr: [...arr],
+                            state: { [high]: 'pivot', [i]: 'swap', [j]: 'swap' },
+                            log: `Swapped ${arr[i]} and ${arr[j]}`
+                        });
+                    }
+                }
+                [arr[i + 1], arr[high]] = [arr[high], arr[i + 1]];
+                animationSteps.push({
+                    arr: [...arr],
+                    state: { [i + 1]: 'sorted' },
+                    log: `Placed pivot ${pivot} into correct sorted position ${i + 1}`
+                });
+
+                return i + 1;
+            }
+
+            quickSortHelper(0, n - 1);
+            animationSteps.push({
+                arr: [...arr],
+                state: buildStateMap(n, Array.from({length: n}, (_, i) => i)),
+                log: `Quick Sort complete!`
+            });
+        }
+
+        // Helper Map Generator for Color States
+        function buildStateMap(totalLength, sortedIndices = [], overrides = {}) {
+            let state = {};
+            sortedIndices.forEach(idx => { state[idx] = 'sorted'; });
+            Object.keys(overrides).forEach(idx => { state[idx] = overrides[idx]; });
+            return state;
+        }
+
+        // Step Display Handler
+        function updateStepDisplay() {
+            if (animationSteps.length === 0) return;
+
+            const step = animationSteps[currentStepIndex];
+            renderBars(step.arr, step.state);
+
+            // Update Log Box
+            const logger = document.getElementById('stepLogger');
+            const entry = document.createElement('div');
+            entry.innerHTML = `<span class="text-gold font-bold">[Step ${currentStepIndex + 1}]</span> ${step.log}`;
+            logger.appendChild(entry);
+            logger.scrollTop = logger.scrollHeight;
+
+            document.getElementById('stepCounter').innerText = `Step ${currentStepIndex + 1} / ${animationSteps.length}`;
+        }
+
+        // Animation Playback Controls
+        function togglePlay() {
+            if (isPlaying) {
+                pauseAnimation();
+            } else {
+                startAnimation();
+            }
+        }
+
+        function startAnimation() {
+            if (currentStepIndex >= animationSteps.length - 1) {
+                currentStepIndex = 0;
+                document.getElementById('stepLogger').innerHTML = '';
+            }
+            isPlaying = true;
+            document.getElementById('playBtnText').innerText = 'Pause';
+            document.getElementById('playIcon').setAttribute('d', 'M6 19h4V5H6v14zm8-14v14h4V5h-4z');
+
+            timer = setInterval(() => {
+                if (currentStepIndex < animationSteps.length - 1) {
+                    currentStepIndex++;
+                    updateStepDisplay();
+                } else {
+                    pauseAnimation();
+                }
+            }, speedMs);
+        }
+
+        function pauseAnimation() {
+            isPlaying = false;
+            if (timer) clearInterval(timer);
+            document.getElementById('playBtnText').innerText = 'Play';
+            document.getElementById('playIcon').setAttribute('d', 'M8 5v14l11-7z');
+        }
+
+        function stepForward() {
+            pauseAnimation();
+            if (currentStepIndex < animationSteps.length - 1) {
+                currentStepIndex++;
+                updateStepDisplay();
+            }
+        }
+
+        function resetArray() {
+            pauseAnimation();
+            currentArray = Array.from({ length: 9 }, () => Math.floor(Math.random() * 45) + 5);
+            document.getElementById('stepLogger').innerHTML = '';
+            renderBars(currentArray);
+            generateSteps();
+        }
+
+        function applyCustomArray() {
+            const raw = document.getElementById('customInput').value.trim();
+            if (!raw) return;
+            const parsed = raw.split(/[\s,]+/).map(Number).filter(n => !isNaN(n) && n > 0);
+            if (parsed.length > 1) {
+                pauseAnimation();
+                currentArray = parsed.slice(0, 16); // Limit to 16 bars for display aesthetics
+                document.getElementById('stepLogger').innerHTML = '';
+                renderBars(currentArray);
+                generateSteps();
+            }
+        }
+
+        function updateSpeed() {
+            const val = document.getElementById('speedSlider').value;
+            speedMs = 600 - (val * 5.5); // Maps 1..100 to 550ms..50ms
+            document.getElementById('speedVal').innerText = `${(val / 50).toFixed(1)}x`;
+
+            if (isPlaying) {
+                pauseAnimation();
+                startAnimation();
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Area of Circle</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/profile">Profile</a></li>
+            <li><a href="/works" class="active">Works</a></li>
+            <li><a href="/contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 10px;">
+            <a href="/works" class="back-btn">&larr; Back to Works</a>
+        </div>
+        <span class="hero-tag">Geometry Works</span>
+        <h1>Area of a Circle</h1>
+        <form action="/works/area/circle" method="post">
+            <label for="radius">Enter Radius:</label>
+            <input type="number" step="any" id="radius" name="radius" placeholder="Radius e.g. 5" required>
+            <input type="submit" value="Compute Area">
+        </form>
+
+        {% if error %}
+            <div class="alert alert-danger" style="margin-top: 15px;">{{ error }}</div>
+        {% endif %}
+
+        {% if result is not none %}
+            <div style="margin-top: 20px; padding: 15px; background: rgba(241, 196, 15, 0.1); border: 1px solid var(--gold); border-radius: 10px;">
+                <strong>Area:</strong> {{ result }}
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

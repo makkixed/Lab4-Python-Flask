@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Stack Operations & Visualization</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/profile">Profile</a></li>
+            <li><a href="/works" class="active">Works</a></li>
+            <li><a href="/contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 10px;">
+            <a href="/works" class="back-btn">&larr; Back to Works</a>
+        </div>
+        <span class="hero-tag">Data Structures - Stacks (LIFO)</span>
+        <h1>Stack Visualizer</h1>
+        <p>Last-In, First-Out (LIFO) structure where items can only be added, removed, or read from the top.</p>
+
+        {% if message %}
+            <div class="alert alert-{{ message_type }}">
+                {{ message }}
+            </div>
+        {% endif %}
+
+        <form action="/works/stack" method="post">
+            <div style="margin-bottom: 15px;">
+                <label for="item">Element Value (for Push):</label>
+                <input type="text" id="item" name="item" placeholder="Enter value (e.g., 1984 or Persepolis)" style="width: 100%; box-sizing: border-box; margin-top: 5px;">
+            </div>
+
+            <div class="btn-group">
+                <button type="submit" name="action" value="push" class="btn-green">Push (Add to Top)</button>
+                <button type="submit" name="action" value="pop" class="btn-red">Pop (Remove Top)</button>
+                <button type="submit" name="action" value="peek" class="btn-yellow">Peek (Read Top)</button>
+                <button type="submit" name="action" value="clear" class="btn-red" onclick="return confirm('Clear the entire stack?')">Clear Stack</button>
+            </div>
+        </form>
+
+        <hr style="margin: 25px 0; border: none; border-top: 1px solid var(--card-border);">
+
+        <h3>Stack Structure (Total Elements: {{ size }})</h3>
+        {% if items %}
+            <div style="margin-top: 15px; display: flex; flex-direction: column-reverse; align-items: center; gap: 8px; max-width: 300px; margin-left: auto; margin-right: auto;">
+                {% for item in items %}
+                    <div style="width: 100%; padding: 12px; background: rgba(241, 196, 15, 0.15); border: 2px solid var(--gold); text-align: center; border-radius: 8px; font-weight: bold; color: var(--gold);">
+                        {{ item }} {% if loop.last %} <span style="font-size: 0.8rem; background: var(--red); color: white; padding: 2px 6px; border-radius: 4px; margin-left: 10px;">TOP</span> {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p style="text-align: center;"><em>The Stack is currently empty. Push some elements above!</em></p>
+        {% endif %}
+    </div>
+</body>
+</html>

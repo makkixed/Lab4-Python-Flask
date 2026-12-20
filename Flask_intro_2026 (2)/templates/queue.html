@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Queue Operations (FIFO)</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/profile">Profile</a></li>
+            <li><a href="/works" class="active">Works</a></li>
+            <li><a href="/contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <div class="container" style="position: relative;">
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 10px;">
+            <a href="/works" class="back-btn">&larr; Back to Works</a>
+        </div>
+
+        <span class="hero-tag">Data Structures - Queue (FIFO)</span>
+        <h1>Queue Visualizer</h1>
+        <p>First-In, First-Out (FIFO) structure where items are inserted at the tail and removed from the head.</p>
+
+        {% if message %}
+            <div class="alert alert-{{ message_type }}">{{ message }}</div>
+        {% endif %}
+
+        <form action="/works/queue" method="post">
+            <div style="margin-bottom: 15px;">
+                <label for="item">Element Value:</label>
+                <input type="text" id="item" name="item" placeholder="Enter value (e.g., Paella, Sushi)" style="width: 100%; box-sizing: border-box; margin-top: 5px;">
+            </div>
+            <div class="btn-group">
+                <button type="submit" name="action" value="enqueue" class="btn-green">Enqueue (Add to Tail)</button>
+                <button type="submit" name="action" value="dequeue" class="btn-red">Dequeue (Remove from Head)</button>
+                <button type="submit" name="action" value="clear" class="btn-red" onclick="return confirm('Clear queue?')">Clear Queue</button>
+            </div>
+        </form>
+
+        <hr style="margin: 25px 0; border: none; border-top: 1px solid var(--card-border);">
+
+        <h3>Queue Chain (Size: {{ size }})</h3>
+        {% if items %}
+            <div style="margin-top: 15px; overflow-x: auto; padding-bottom: 10px; display: flex; align-items: center; gap: 10px;">
+                <strong>HEAD &rarr;</strong>
+                {% for item in items %}
+                    <span style="padding: 10px 16px; background: rgba(241, 196, 15, 0.15); border: 2px solid var(--gold); border-radius: 8px; color: var(--gold); font-weight: bold;">
+                        {{ item }}
+                    </span>
+                    {% if not loop.last %}<span>&rarr;</span>{% endif %}
+                {% endfor %}
+                <strong>&rarr; TAIL</strong>
+            </div>
+        {% else %}
+            <p><em>The Queue is currently empty.</em></p>
+        {% endif %}
+    </div>
+</body>
+</html>

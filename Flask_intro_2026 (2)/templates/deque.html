@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>De-Que Operations</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/profile">Profile</a></li>
+            <li><a href="/works" class="active">Works</a></li>
+            <li><a href="/contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <div class="container" style="position: relative;">
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 10px;">
+            <a href="/works" class="back-btn">&larr; Back to Works</a>
+        </div>
+
+        <span class="hero-tag">Data Structures - De-Que</span>
+        <h1>Double-Ended Queue Visualizer</h1>
+        <p>Versatile queue allowing insertion and deletion of elements from both the front and rear ends.</p>
+
+        {% if message %}
+            <div class="alert alert-{{ message_type }}">{{ message }}</div>
+        {% endif %}
+
+        <form action="/works/deque" method="post">
+            <div style="margin-bottom: 15px;">
+                <label for="item">Element Value:</label>
+                <input type="text" id="item" name="item" placeholder="Enter value..." style="width: 100%; box-sizing: border-box; margin-top: 5px;">
+            </div>
+            <div class="btn-group">
+                <button type="submit" name="action" value="add_front" class="btn-green">Add Front</button>
+                <button type="submit" name="action" value="add_rear" class="btn-green">Add Rear</button>
+                <button type="submit" name="action" value="remove_front" class="btn-red">Remove Front</button>
+                <button type="submit" name="action" value="remove_rear" class="btn-red">Remove Rear</button>
+                <button type="submit" name="action" value="clear" class="btn-red" onclick="return confirm('Clear deque?')">Clear Deque</button>
+            </div>
+        </form>
+
+        <hr style="margin: 25px 0; border: none; border-top: 1px solid var(--card-border);">
+
+        <h3>De-Que Chain (Size: {{ size }})</h3>
+        {% if items %}
+            <div style="margin-top: 15px; overflow-x: auto; padding-bottom: 10px; display: flex; align-items: center; gap: 10px;">
+                <strong>FRONT &harr;</strong>
+                {% for item in items %}
+                    <span style="padding: 10px 16px; background: rgba(241, 196, 15, 0.15); border: 2px solid var(--gold); border-radius: 8px; color: var(--gold); font-weight: bold;">
+                        {{ item }}
+                    </span>
+                    {% if not loop.last %}<span>&harr;</span>{% endif %}
+                {% endfor %}
+                <strong>&harr; REAR</strong>
+            </div>
+        {% else %}
+            <p><em>The De-Que is currently empty.</em></p>
+        {% endif %}
+    </div>
+</body>
+</html>

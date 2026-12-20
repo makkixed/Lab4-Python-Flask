@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Binary Tree Visualizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="bg-darkBg text-white font-sans min-h-screen p-4 sm:p-8">
+    <!-- Standardized Navigation Pill matching Stack/Sorting pages -->
+    <nav>
+        <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/profile">Profile</a></li>
+            <li><a href="/works" class="active">Works</a></li>
+            <li><a href="/contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <div class="max-w-4xl mx-auto bg-cardBg/40 border border-cardBorder/20 rounded-2xl p-6 sm:p-8 shadow-2xl backdrop-blur-md relative">
+        <!-- Back to Works Button at Top Right -->
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 10px;">
+            <a href="/works" class="back-btn">&larr; Back to Works</a>
+        </div>
+
+        <span class="inline-block px-3 py-1 bg-gold/10 text-gold text-xs font-semibold rounded-full mb-3 border border-gold/30">Data Structures - Non-Linear Trees</span>
+        <h1 class="text-2xl sm:text-3xl font-bold mb-2">Binary Tree Visualizer</h1>
+        <p class="text-gray-400 text-sm mb-6">Interactive top-down tree builder with custom root creation, node insertion, deletion, searching, and traversal algorithms.</p>
+
+        {% if message %}
+            <div class="mb-6 p-3 bg-gold/10 border border-gold rounded-lg text-gold font-mono text-sm">{{ message }}</div>
+        {% endif %}
+
+        {% if search_result %}
+            <div class="mb-6 p-3 bg-emerald-500/10 border border-emerald-500 rounded-lg text-emerald-400 font-mono text-sm">{{ search_result }}</div>
+        {% endif %}
+
+        <!-- Interactive Control Form -->
+        <form action="/works/binary-tree" method="post" class="space-y-4 mb-8 bg-black/30 p-5 rounded-xl border border-cardBorder/20">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="key" class="block text-sm font-medium mb-1 text-gray-300">Target Parent Key (for Insertion/Delete/Search):</label>
+                    <input type="text" id="key" name="key" placeholder="e.g. R, A, B..." class="w-full px-4 py-2 bg-black/50 border border-cardBorder/30 rounded-lg focus:outline-none focus:border-gold text-white font-mono text-sm">
+                </div>
+                <div>
+                    <label for="value" class="block text-sm font-medium mb-1 text-gray-300">Node Value (Root or Child):</label>
+                    <input type="text" id="value" name="value" placeholder="e.g. X, Y..." class="w-full px-4 py-2 bg-black/50 border border-cardBorder/30 rounded-lg focus:outline-none focus:border-gold text-white font-mono text-sm">
+                </div>
+            </div>
+
+            <div class="flex flex-wrap gap-3 pt-2">
+                <button type="submit" name="action" value="insert_root" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 font-semibold rounded-lg transition-colors text-xs sm:text-sm shadow-lg">Set Root</button>
+                <button type="submit" name="action" value="insert_left" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 font-semibold rounded-lg transition-colors text-xs sm:text-sm shadow-lg">Insert Left</button>
+                <button type="submit" name="action" value="insert_right" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 font-semibold rounded-lg transition-colors text-xs sm:text-sm shadow-lg">Insert Right</button>
+                <button type="submit" name="action" value="search" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 font-semibold rounded-lg transition-colors text-xs sm:text-sm shadow-lg">Search</button>
+                <button type="submit" name="action" value="delete" class="px-4 py-2 bg-red-600 hover:bg-red-500 font-semibold rounded-lg transition-colors text-xs sm:text-sm shadow-lg">Delete</button>
+                <button type="submit" name="action" value="reset" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 font-semibold rounded-lg transition-colors text-xs sm:text-sm ml-auto">Clear Tree</button>
+            </div>
+        </form>
+
+        <hr class="border-cardBorder/20 my-6">
+
+        <!-- SVG Connected Tree Diagram Canvas -->
+        <div class="mb-8">
+            <h3 class="font-semibold text-lg mb-4">Top-Down Tree Diagram</h3>
+            <div class="tree-container">
+                {% if tree_obj.root %}
+                    <svg class="tree-svg" id="treeSvg"></svg>
+                    <div id="treeNodesContainer" class="absolute inset-0"></div>
+                    
+                    <script>
+                        // Safely load JSON data via template evaluation
+                        const treeData = JSON.parse('{{ tree_obj.to_dict() | tojson | safe }}');
+
+                        function renderTree(node, x, y, level, offsetX) {
+                            if (!node) return;
+
+                            const container = document.getElementById('treeNodesContainer');
+                            const svg = document.getElementById('treeSvg');
+
+                            // Create Node Element (without level text)
+                            const nodeEl = document.createElement('div');
+                            nodeEl.className = 'tree-node-circle';
+                            nodeEl.style.left = `${x}%`;
+                            nodeEl.style.top = `${y}px`;
+                            nodeEl.innerHTML = `${node.value}`;
+                            container.appendChild(nodeEl);
+
+                            const nextY = y + 90;
+                            const nextOffset = offsetX / 2;
+
+                            if (node.left) {
+                                drawLine(x, y, x - offsetX, nextY);
+                                renderTree(node.left, x - offsetX, nextY, level + 1, nextOffset);
+                            }
+                            if (node.right) {
+                                drawLine(x, y, x + offsetX, nextY);
+                                renderTree(node.right, x + offsetX, nextY, level + 1, nextOffset);
+                            }
+                        }
+
+                        function drawLine(x1, y1, x2, y2) {
+                            const svg = document.getElementById('treeSvg');
+                            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                            line.setAttribute('x1', `${x1}%`);
+                            line.setAttribute('y1', y1);
+                            line.setAttribute('x2', `${x2}%`);
+                            line.setAttribute('y2', y2);
+                            line.setAttribute('stroke', '#f1c40f');
+                            line.setAttribute('stroke-width', '2');
+                            line.setAttribute('stroke-opacity', '0.7');
+                            svg.appendChild(line);
+                        }
+
+                        if (treeData) {
+                            renderTree(treeData, 50, 50, 1, 22);
+                        }
+                    </script>
+                {% else %}
+                    <p class="text-gray-500 italic">Tree is empty. Enter a value in Node Value and click "Set Root" to begin building your tree.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Traversals Summary -->
+        <h3 class="font-semibold text-lg mb-4">Tree Traversals</h3>
+        <div class="space-y-3 font-mono text-sm">
+            <div class="p-3 bg-black/40 border border-cardBorder/20 rounded-xl">
+                <span class="text-gold font-bold">Preorder (Root, Left, Right):</span> 
+                <p class="mt-1 text-gray-200">{{ preorder if preorder else 'None' }}</p>
+            </div>
+            <div class="p-3 bg-black/40 border border-cardBorder/20 rounded-xl">
+                <span class="text-gold font-bold">Inorder (Left, Root, Right):</span> 
+                <p class="mt-1 text-gray-200">{{ inorder if inorder else 'None' }}</p>
+            </div>
+            <div class="p-3 bg-black/40 border border-cardBorder/20 rounded-xl">
+                <span class="text-gold font-bold">Postorder (Left, Right, Root):</span> 
+                <p class="mt-1 text-gray-200">{{ postorder if postorder else 'None' }}</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
